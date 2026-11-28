@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { generateKeyPairSync } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import { after, before, test } from "node:test";
+import { Redis } from "ioredis";
 import jwt from "jsonwebtoken";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
 import mongoose, { type Connection } from "mongoose";
@@ -22,6 +23,7 @@ let conn: Connection;
 let pool: TenantPool;
 let server: ReturnType<ReturnType<typeof createApp>["listen"]>;
 let base: string;
+let redis: Redis;
 
 before(async () => {
   mongo = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
@@ -30,12 +32,14 @@ before(async () => {
   const master = masterModels(conn);
   pool = new TenantPool(uri);
   await seed(master, pool);
-  server = createApp({ ...keys(), clientOrigin: "*", master, pool }).listen(0);
+  redis = new Redis({ lazyConnect: true }); // these tests make no payments
+  server = createApp({ ...keys(), clientOrigin: "*", master, pool, redis, allowFailureSimulation: false }).listen(0);
   base = `http://localhost:${(server.address() as AddressInfo).port}/api`;
 });
 
 after(async () => {
   server?.close();
+  redis?.disconnect();
   await pool?.closeAll();
   await conn?.close();
   await mongo?.stop();

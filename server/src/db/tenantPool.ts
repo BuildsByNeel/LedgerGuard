@@ -23,7 +23,12 @@ export class TenantPool {
       const ready = mongoose
         .createConnection(this.uri, { dbName, maxPoolSize: 5 })
         .asPromise()
-        .then((conn) => ({ conn, models: tenantModels(conn) }));
+        .then(async (conn) => {
+          const models = tenantModels(conn);
+          // Wait for the unique indexes before accepting any payment.
+          await Promise.all([models.Invoice.init(), models.LedgerEntry.init()]);
+          return { conn, models };
+        });
       entry = { ready, lastUsed: Date.now() };
       this.entries.set(dbName, entry);
       ready.catch(() => this.entries.delete(dbName));

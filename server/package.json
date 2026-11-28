@@ -7,12 +7,14 @@
     "seed": "tsx --env-file=.env src/scripts/seed.ts",
     "dev": "tsx watch --env-file=.env src/index.ts",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test test/isolation.test.ts"
+    "test": "tsx --test --test-concurrency=1 test/isolation.test.ts test/payment.test.ts",
+    "load": "tsx src/scripts/loadTest.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "express": "^5.3.0",
+    "ioredis": "^6.1.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.1"
   },

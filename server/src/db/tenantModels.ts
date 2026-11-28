@@ -16,7 +16,25 @@ const invoiceSchema = new Schema<Invoice>({
   createdAt: { type: Date, default: Date.now },
 });
 
+export interface LedgerEntry {
+  eventId: string; // sent by the client; the same click always has the same id
+  invoiceNumber: string;
+  amountPaise: number;
+  createdAt: Date;
+}
+
+// The unique indexes are the final protection against double charging.
+const ledgerSchema = new Schema<LedgerEntry>({
+  eventId: { type: String, required: true, unique: true },
+  invoiceNumber: { type: String, required: true, unique: true },
+  amountPaise: { type: Number, required: true, min: 0 },
+  createdAt: { type: Date, default: Date.now },
+});
+
 export function tenantModels(conn: Connection) {
-  return { Invoice: conn.model<Invoice>("Invoice", invoiceSchema) };
+  return {
+    Invoice: conn.model<Invoice>("Invoice", invoiceSchema),
+    LedgerEntry: conn.model<LedgerEntry>("LedgerEntry", ledgerSchema),
+  };
 }
 export type TenantModels = ReturnType<typeof tenantModels>;

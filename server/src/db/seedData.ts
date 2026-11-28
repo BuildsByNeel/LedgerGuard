@@ -14,7 +14,8 @@ export async function seed(master: MasterModels, pool: TenantPool): Promise<void
   for (const { slug, name, dbName, email, prefix, amounts } of companies) {
     await master.Tenant.updateOne({ slug }, { slug, name, dbName }, { upsert: true });
     await master.User.updateOne({ email }, { email, passwordHash, tenantSlug: slug }, { upsert: true });
-    const { Invoice } = await pool.get(dbName);
+    const { Invoice, LedgerEntry } = await pool.get(dbName);
+    await LedgerEntry.deleteMany({}); // seeding resets the demo
     for (const [i, amountPaise] of amounts.entries()) {
       const number = `${prefix}-00${i + 1}`;
       await Invoice.updateOne(
@@ -23,5 +24,6 @@ export async function seed(master: MasterModels, pool: TenantPool): Promise<void
         { upsert: true },
       );
     }
+    await LedgerEntry.create({ eventId: `seed-${prefix}-001`, invoiceNumber: `${prefix}-001`, amountPaise: amounts[0] });
   }
 }
