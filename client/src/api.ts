@@ -10,6 +10,13 @@ export interface Invoice {
   status: "paid" | "pending";
 }
 
+export interface LedgerEntry {
+  eventId: string;
+  invoiceNumber: string;
+  amountPaise: number;
+  createdAt: string;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/api${path}`, init);
   const data: unknown = await res.json().catch(() => null);
@@ -26,3 +33,17 @@ export const login = (email: string, password: string) =>
 
 export const getInvoices = (token: string) =>
   request<Invoice[]>("/invoices", { headers: { Authorization: `Bearer ${token}` } });
+
+export const getLedger = (token: string) =>
+  request<LedgerEntry[]>("/ledger", { headers: { Authorization: `Bearer ${token}` } });
+
+export const payInvoice = (token: string, number: string, eventId: string, simulateFailure: boolean) =>
+  request<{ replayed: boolean }>(`/invoices/${encodeURIComponent(number)}/pay`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+      "Idempotency-Key": eventId,
+    },
+    body: JSON.stringify({ simulateFailure }),
+  });

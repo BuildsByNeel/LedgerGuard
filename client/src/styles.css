@@ -13,3 +13,7 @@ button:disabled { opacity: 0.6; }
 .stats strong { display: block; font-size: 1.5rem; margin-top: 6px; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 10px; border-bottom: 1px solid #eef0f6; }
+.notice { padding: 12px; border-radius: 8px; }
+.notice.ok { background: #e3f4e6; color: #1e6b30; }
+.notice.fail { background: #fdeaea; color: #b3261e; }
+.check { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
