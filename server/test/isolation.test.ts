@@ -58,8 +58,11 @@ async function invoiceNumbers(email: string): Promise<string[]> {
 
 test("each company sees only its own invoices, even at the same time", async () => {
   const [a, b] = await Promise.all([invoiceNumbers("admin@companya.test"), invoiceNumbers("admin@companyb.test")]);
-  assert.deepEqual(a, ["A-001", "A-002", "A-003"]);
-  assert.deepEqual(b, ["B-001", "B-002"]);
+  const current = (list: string[]) => list.filter((n) => !n.includes("-H"));
+  assert.deepEqual(current(a), ["A-001", "A-002", "A-003"]);
+  assert.deepEqual(current(b), ["B-001", "B-002"]);
+  assert.ok(a.every((n) => n.startsWith("A-")));
+  assert.ok(b.every((n) => n.startsWith("B-")));
 });
 
 test("a token signed with another key is rejected", async () => {

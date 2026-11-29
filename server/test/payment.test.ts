@@ -39,7 +39,7 @@ beforeEach(async () => {
   await seed(master, pool);
   // Restore invoice states changed by the previous test.
   const { Invoice } = await pool.get("lg_company_a");
-  await Invoice.updateMany({ number: { $ne: "A-001" } }, { status: "pending" });
+  await Invoice.updateMany({ number: { $in: ["A-002", "A-003"] } }, { status: "pending" });
   const login = await fetch(`${base}/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

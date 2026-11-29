@@ -4,6 +4,7 @@ import type { Redis } from "ioredis";
 import type { MasterModels } from "./db/master.js";
 import type { TenantPool } from "./db/tenantPool.js";
 import { gateway } from "./middleware/gateway.js";
+import { analyticsRoutes } from "./routes/analytics.js";
 import { authRoutes } from "./routes/auth.js";
 import { invoiceRoutes } from "./routes/invoices.js";
 import { ledgerRoutes } from "./routes/ledger.js";
@@ -27,6 +28,7 @@ export function createApp({ privateKey, publicKey, clientOrigin, master, pool, r
   const guard = gateway(publicKey, master, pool);
   app.use("/api/invoices", guard, invoiceRoutes(redis, allowFailureSimulation));
   app.use("/api/ledger", guard, ledgerRoutes);
+  app.use("/api/analytics", guard, analyticsRoutes);
 
   const onError: ErrorRequestHandler = (err, _req, res, _next) => {
     console.error(err);

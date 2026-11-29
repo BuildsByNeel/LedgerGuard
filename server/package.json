@@ -7,7 +7,7 @@
     "seed": "tsx --env-file=.env src/scripts/seed.ts",
     "dev": "tsx watch --env-file=.env src/index.ts",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test --test-concurrency=1 test/isolation.test.ts test/payment.test.ts",
+    "test": "tsx --test --test-concurrency=1 test/isolation.test.ts test/payment.test.ts test/analytics.test.ts",
     "load": "tsx src/scripts/loadTest.ts"
   },
   "dependencies": {
