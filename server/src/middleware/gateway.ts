@@ -9,6 +9,7 @@ declare global {
     interface Locals {
       tenantSlug: string;
       models: TenantModels;
+      monthlyLimitPaise: number;
     }
   }
 }
@@ -39,6 +40,7 @@ export function gateway(publicKey: string, master: MasterModels, pool: TenantPoo
       return;
     }
     res.locals.tenantSlug = tenant.slug;
+    res.locals.monthlyLimitPaise = tenant.monthlyLimitPaise ?? 0;
     res.locals.models = await pool.get(tenant.dbName);
     next();
   };

@@ -1,6 +1,10 @@
 import { Schema, type Connection } from "mongoose";
 
+export const RESOURCES = ["API calls", "Storage", "Compute"] as const;
+export type Resource = (typeof RESOURCES)[number];
+
 export interface Invoice {
+  resource: Resource;
   number: string;
   description: string;
   amountPaise: number; // money is stored as whole numbers to avoid rounding errors
@@ -9,11 +13,12 @@ export interface Invoice {
 }
 
 const invoiceSchema = new Schema<Invoice>({
+  resource: { type: String, enum: RESOURCES, default: "API calls" },
   number: { type: String, required: true, unique: true },
   description: { type: String, required: true },
   amountPaise: { type: Number, required: true, min: 0 },
   status: { type: String, enum: ["paid", "pending"], default: "pending" },
-  createdAt: { type: Date, default: Date.now },
+  createdAt: { type: Date, default: Date.now, index: true },
 });
 
 export interface LedgerEntry {

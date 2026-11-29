@@ -4,6 +4,7 @@ export interface Tenant {
   slug: string;
   name: string;
   dbName: string;
+  monthlyLimitPaise: number;
 }
 
 export interface User {
@@ -16,6 +17,7 @@ const tenantSchema = new Schema<Tenant>({
   slug: { type: String, required: true, unique: true },
   name: { type: String, required: true },
   dbName: { type: String, required: true, unique: true },
+  monthlyLimitPaise: { type: Number, default: 500000, min: 0 },
 });
 
 const userSchema = new Schema<User>({
