@@ -8,6 +8,7 @@ export interface Invoice {
   description: string;
   amountPaise: number;
   status: "paid" | "pending";
+  resource?: string;
 }
 
 export interface LedgerEntry {
@@ -47,3 +48,17 @@ export const payInvoice = (token: string, number: string, eventId: string, simul
     },
     body: JSON.stringify({ simulateFailure }),
   });
+
+export interface Analytics {
+  year: number;
+  month: number;
+  monthlyLimitPaise: number;
+  monthTotalPaise: number;
+  yearTotalPaise: number;
+  months: { month: number; paidPaise: number; pendingPaise: number }[];
+  days: { day: number; totalPaise: number }[];
+  resources: { resource: string; totalPaise: number }[];
+}
+
+export const getAnalytics = (token: string) =>
+  request<Analytics>("/analytics", { headers: { Authorization: `Bearer ${token}` } });
