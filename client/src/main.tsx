@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import type { Session } from "./api";
 import { Dashboard } from "./pages/Dashboard";
 import { Login } from "./pages/Login";
+import "bootstrap/dist/css/bootstrap.min.css";
 import "./styles.css";
 
 function App() {
